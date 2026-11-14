@@ -15,7 +15,7 @@ import java.util.List;
 @RequestMapping("/api/employes")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-@Tag(name = "Employés", description = "Gestion du personnel des agences AutoLoc")
+@Tag(name = "Employés", description = "Gestion du personnel des agences AutoLoc et affectations")
 public class EmployeController {
 
     private final IEmployeService employeService;
@@ -56,5 +56,17 @@ public class EmployeController {
     public ResponseEntity<Void> supprimerEmploye(@PathVariable Long id) {
         employeService.supprimerEmploye(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{idEmploye}/desaffecter")
+    @Operation(summary = "Désaffecter un employé de son agence actuelle")
+    public ResponseEntity<Employe> desaffecterEmploye(@PathVariable Long idEmploye) {
+        return ResponseEntity.ok(employeService.desaffecterEmploye(idEmploye));
+    }
+
+    @PutMapping("/{idEmploye}/affecter/{idAgence}")
+    @Operation(summary = "Affecter un employé à une agence")
+    public ResponseEntity<Employe> affecterEmploye(@PathVariable Long idEmploye, @PathVariable Long idAgence) {
+        return ResponseEntity.ok(employeService.affecterEmploye(idEmploye, idAgence));
     }
 }

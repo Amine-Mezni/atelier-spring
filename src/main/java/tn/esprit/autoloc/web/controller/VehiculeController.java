@@ -16,7 +16,7 @@ import java.util.List;
 @RequestMapping("/api/vehicules")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-@Tag(name = "Véhicules", description = "Gestion du parc de véhicules")
+@Tag(name = "Véhicules", description = "Gestion du parc de véhicules et affectations")
 public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
@@ -69,5 +69,29 @@ public class VehiculeController {
     public ResponseEntity<Void> supprimerVehicule(@PathVariable Long id) {
         vehiculeService.supprimerVehicule(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{idVehicule}/affecter-agence/{idAgence}")
+    @Operation(summary = "Affecter un véhicule à une agence")
+    public ResponseEntity<Vehicule> affecterVehicule(@PathVariable Long idVehicule, @PathVariable Long idAgence) {
+        return ResponseEntity.ok(vehiculeService.affecterVehicule(idVehicule, idAgence));
+    }
+
+    @PutMapping("/{idVehicule}/desaffecter-agence")
+    @Operation(summary = "Désaffecter un véhicule de son agence")
+    public ResponseEntity<Vehicule> desaffecterVehicule(@PathVariable Long idVehicule) {
+        return ResponseEntity.ok(vehiculeService.desaffecterVehicule(idVehicule));
+    }
+
+    @PutMapping("/{idVehicule}/affecter-equipement/{idEquipement}")
+    @Operation(summary = "Installer un équipement sur un véhicule")
+    public ResponseEntity<Vehicule> affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+        return ResponseEntity.ok(vehiculeService.affecterEquipement(idVehicule, idEquipement));
+    }
+
+    @DeleteMapping("/{idVehicule}/desaffecter-equipement/{idEquipement}")
+    @Operation(summary = "Retirer un équipement d'un véhicule")
+    public ResponseEntity<Vehicule> desaffecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+        return ResponseEntity.ok(vehiculeService.desaffecterEquipement(idVehicule, idEquipement));
     }
 }

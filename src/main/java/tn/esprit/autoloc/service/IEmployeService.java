@@ -11,4 +11,8 @@ public interface IEmployeService {
     Employe modifierEmploye(Long idEmploye, Employe employe);
     void supprimerEmploye(Long idEmploye);
     List<Employe> getEmployesParAgence(Long idAgence);
+
+    // --- Atelier Affectation / Désaffectation ---
+    Employe desaffecterEmploye(Long idEmploye);
+    Employe affecterEmploye(Long idEmploye, Long idAgence);
 }
