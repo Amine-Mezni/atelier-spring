@@ -12,7 +12,7 @@ public interface IEmployeService {
     void supprimerEmploye(Long idEmploye);
     List<Employe> getEmployesParAgence(Long idAgence);
 
-    // --- Atelier Affectation / Désaffectation ---
+    // --- Atelier Affectation / Désaffectation (Week 8) ---
     Employe desaffecterEmploye(Long idEmploye);
     Employe affecterEmploye(Long idEmploye, Long idAgence);
 }

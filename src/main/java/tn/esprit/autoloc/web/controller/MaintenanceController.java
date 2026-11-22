@@ -2,12 +2,16 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.MaintenanceDTO;
+import tn.esprit.autoloc.web.mapper.MaintenanceMapper;
 
 import java.util.List;
 
@@ -19,36 +23,46 @@ import java.util.List;
 public class MaintenanceController {
 
     private final IMaintenanceService maintenanceService;
+    private final IVehiculeService vehiculeService;
+    private final MaintenanceMapper maintenanceMapper;
 
     @PostMapping
     @Operation(summary = "Planifier une opération de maintenance")
-    public ResponseEntity<Maintenance> planifierMaintenance(@RequestBody Maintenance maintenance) {
-        Maintenance nouvelle = maintenanceService.planifierMaintenance(maintenance);
-        return new ResponseEntity<>(nouvelle, HttpStatus.CREATED);
+    public ResponseEntity<MaintenanceDTO> planifierMaintenance(@Valid @RequestBody MaintenanceDTO dto) {
+        Maintenance entity = maintenanceMapper.toEntity(dto);
+        if (dto.getIdVehicule() != null) {
+            entity.setVehicule(vehiculeService.getVehiculeById(dto.getIdVehicule()));
+        }
+        Maintenance nouvelle = maintenanceService.planifierMaintenance(entity);
+        return new ResponseEntity<>(maintenanceMapper.toDto(nouvelle), HttpStatus.CREATED);
     }
 
     @GetMapping
     @Operation(summary = "Lister l'historique de toutes les maintenances")
-    public ResponseEntity<List<Maintenance>> getAllMaintenances() {
-        return ResponseEntity.ok(maintenanceService.getAllMaintenances());
+    public ResponseEntity<List<MaintenanceDTO>> getAllMaintenances() {
+        return ResponseEntity.ok(maintenanceMapper.toDtoList(maintenanceService.getAllMaintenances()));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter le détail d'une maintenance")
-    public ResponseEntity<Maintenance> getMaintenanceById(@PathVariable Long id) {
-        return ResponseEntity.ok(maintenanceService.getMaintenanceById(id));
+    public ResponseEntity<MaintenanceDTO> getMaintenanceById(@PathVariable Long id) {
+        return ResponseEntity.ok(maintenanceMapper.toDto(maintenanceService.getMaintenanceById(id)));
     }
 
     @GetMapping("/vehicule/{idVehicule}")
     @Operation(summary = "Consulter le carnet d'entretien d'un véhicule")
-    public ResponseEntity<List<Maintenance>> getMaintenancesParVehicule(@PathVariable Long idVehicule) {
-        return ResponseEntity.ok(maintenanceService.getMaintenancesParVehicule(idVehicule));
+    public ResponseEntity<List<MaintenanceDTO>> getMaintenancesParVehicule(@PathVariable Long idVehicule) {
+        return ResponseEntity.ok(maintenanceMapper.toDtoList(maintenanceService.getMaintenancesParVehicule(idVehicule)));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour les données d'une maintenance")
-    public ResponseEntity<Maintenance> modifierMaintenance(@PathVariable Long id, @RequestBody Maintenance maintenance) {
-        return ResponseEntity.ok(maintenanceService.modifierMaintenance(id, maintenance));
+    public ResponseEntity<MaintenanceDTO> modifierMaintenance(@PathVariable Long id, @Valid @RequestBody MaintenanceDTO dto) {
+        Maintenance entity = maintenanceMapper.toEntity(dto);
+        if (dto.getIdVehicule() != null) {
+            entity.setVehicule(vehiculeService.getVehiculeById(dto.getIdVehicule()));
+        }
+        return ResponseEntity.ok(maintenanceMapper.toDto(maintenanceService.modifierMaintenance(id, entity)));
     }
 
     @DeleteMapping("/{id}")

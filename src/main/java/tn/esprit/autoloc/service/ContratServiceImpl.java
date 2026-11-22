@@ -4,12 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.ContratRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ContratServiceImpl implements IContratService {
+
+    private static final String CONTRAT_NOT_FOUND = "Contrat non trouvé avec l'identifiant : ";
 
     private final ContratRepository contratRepository;
 
@@ -26,7 +29,7 @@ public class ContratServiceImpl implements IContratService {
     @Override
     public Contrat getContratById(Long idContrat) {
         return contratRepository.findById(idContrat)
-                .orElseThrow(() -> new RuntimeException("Contrat non trouvé avec l'identifiant : " + idContrat));
+                .orElseThrow(() -> new ResourceNotFoundException(CONTRAT_NOT_FOUND + idContrat));
     }
 
     @Override
@@ -44,7 +47,7 @@ public class ContratServiceImpl implements IContratService {
     @Override
     public void supprimerContrat(Long idContrat) {
         if (!contratRepository.existsById(idContrat)) {
-            throw new RuntimeException("Impossible de supprimer : Contrat non trouvé avec l'identifiant : " + idContrat);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + CONTRAT_NOT_FOUND + idContrat);
         }
         contratRepository.deleteById(idContrat);
     }

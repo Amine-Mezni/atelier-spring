@@ -4,12 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.repository.AgenceRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class AgenceServiceImpl implements IAgenceService {
+
+    private static final String AGENCE_NOT_FOUND = "Agence non trouvée avec l'identifiant : ";
 
     private final AgenceRepository agenceRepository;
 
@@ -26,7 +29,7 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public Agence getAgenceById(Long idAgence) {
         return agenceRepository.findById(idAgence)
-                .orElseThrow(() -> new RuntimeException("Agence non trouvée avec l'identifiant : " + idAgence));
+                .orElseThrow(() -> new ResourceNotFoundException(AGENCE_NOT_FOUND + idAgence));
     }
 
     @Override
@@ -42,7 +45,7 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public void supprimerAgence(Long idAgence) {
         if (!agenceRepository.existsById(idAgence)) {
-            throw new RuntimeException("Impossible de supprimer : Agence non trouvée avec l'identifiant : " + idAgence);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + AGENCE_NOT_FOUND + idAgence);
         }
         agenceRepository.deleteById(idAgence);
     }

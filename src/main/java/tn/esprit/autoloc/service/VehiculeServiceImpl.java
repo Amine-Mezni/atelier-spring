@@ -14,13 +14,26 @@ import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.journalisation.JournalisationService;
 import tn.esprit.autoloc.service.tarification.TarificationService;
 import tn.esprit.autoloc.service.validation.VehiculeValidator;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Service métier pour la gestion des véhicules.
+ * Refactorisé pour respecter :
+ * - SRP : délégation de la validation à VehiculeValidator et des logs à JournalisationService
+ * - DIP : dépendance vers des interfaces / contrats injectés par constructeur
+ * - OCP / Strategy : délégation du calcul tarifaire à TarificationService
+ */
 @Service
 @RequiredArgsConstructor
 public class VehiculeServiceImpl implements IVehiculeService {
+
+    private static final String VEHICULE_NOT_FOUND = "Véhicule non trouvé avec l'identifiant : ";
+    private static final String AGENCE_NOT_FOUND = "Agence non trouvée avec l'identifiant : ";
+    private static final String EQUIPEMENT_NOT_FOUND = "Équipement non trouvé avec l'identifiant : ";
+    private static final String ENTITE_VEHICULE = "Vehicule";
 
     private final VehiculeRepository vehiculeRepository;
     private final AgenceRepository agenceRepository;
@@ -32,7 +45,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public Vehicule ajouterVehicule(Vehicule vehicule) {
         vehiculeValidator.valider(vehicule);
-        journalisationService.journaliserAction("AJOUT", "Vehicule", vehicule.getImmatriculation());
+        journalisationService.journaliserAction("AJOUT", ENTITE_VEHICULE, vehicule.getImmatriculation());
         return vehiculeRepository.save(vehicule);
     }
 
@@ -44,7 +57,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public Vehicule getVehiculeById(Long idVehicule) {
         return vehiculeRepository.findById(idVehicule)
-                .orElseThrow(() -> new RuntimeException("Véhicule non trouvé avec l'identifiant : " + idVehicule));
+                .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_NOT_FOUND + idVehicule));
     }
 
     @Override
@@ -63,16 +76,16 @@ public class VehiculeServiceImpl implements IVehiculeService {
         if (vehicule.getEquipements() != null) {
             existant.setEquipements(vehicule.getEquipements());
         }
-        journalisationService.journaliserAction("MODIFICATION", "Vehicule", idVehicule);
+        journalisationService.journaliserAction("MODIFICATION", ENTITE_VEHICULE, idVehicule);
         return vehiculeRepository.save(existant);
     }
 
     @Override
     public void supprimerVehicule(Long idVehicule) {
         if (!vehiculeRepository.existsById(idVehicule)) {
-            throw new RuntimeException("Impossible de supprimer : Véhicule non trouvé avec l'identifiant : " + idVehicule);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + VEHICULE_NOT_FOUND + idVehicule);
         }
-        journalisationService.journaliserAction("SUPPRESSION", "Vehicule", idVehicule);
+        journalisationService.journaliserAction("SUPPRESSION", ENTITE_VEHICULE, idVehicule);
         vehiculeRepository.deleteById(idVehicule);
     }
 
@@ -97,14 +110,16 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return tarificationService.calculerPrix(typePolitique, vehicule.getTarifJournalier().doubleValue(), jours);
     }
 
+    // --- Atelier Affectation / Désaffectation (Week 8) ---
+
     @Override
     @Transactional
     public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
         Vehicule vehicule = getVehiculeById(idVehicule);
         Agence agence = agenceRepository.findById(idAgence)
-                .orElseThrow(() -> new RuntimeException("Agence non trouvée avec l'identifiant : " + idAgence));
+                .orElseThrow(() -> new ResourceNotFoundException(AGENCE_NOT_FOUND + idAgence));
         vehicule.setAgence(agence);
-        journalisationService.journaliserAction("AFFECTATION_AGENCE", "Vehicule", idVehicule + " -> Agence " + idAgence);
+        journalisationService.journaliserAction("AFFECTATION_AGENCE", ENTITE_VEHICULE, idVehicule + " -> Agence " + idAgence);
         return vehiculeRepository.save(vehicule);
     }
 
@@ -113,7 +128,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public Vehicule desaffecterVehicule(Long idVehicule) {
         Vehicule vehicule = getVehiculeById(idVehicule);
         vehicule.setAgence(null);
-        journalisationService.journaliserAction("DESAFFECTATION_AGENCE", "Vehicule", idVehicule);
+        journalisationService.journaliserAction("DESAFFECTATION_AGENCE", ENTITE_VEHICULE, idVehicule);
         return vehiculeRepository.save(vehicule);
     }
 
@@ -122,7 +137,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = getVehiculeById(idVehicule);
         Equipement equipement = equipementRepository.findById(idEquipement)
-                .orElseThrow(() -> new RuntimeException("Équipement non trouvé avec l'identifiant : " + idEquipement));
+                .orElseThrow(() -> new ResourceNotFoundException(EQUIPEMENT_NOT_FOUND + idEquipement));
         if (vehicule.getEquipements() == null) {
             vehicule.setEquipements(new ArrayList<>());
         }
@@ -131,7 +146,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
         if (!dejaAffecte) {
             vehicule.getEquipements().add(equipement);
         }
-        journalisationService.journaliserAction("AFFECTATION_EQUIPEMENT", "Vehicule", idVehicule + " + Equipement " + idEquipement);
+        journalisationService.journaliserAction("AFFECTATION_EQUIPEMENT", ENTITE_VEHICULE, idVehicule + " + Equipement " + idEquipement);
         return vehiculeRepository.save(vehicule);
     }
 
@@ -140,12 +155,12 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = getVehiculeById(idVehicule);
         if (!equipementRepository.existsById(idEquipement)) {
-            throw new RuntimeException("Équipement non trouvé avec l'identifiant : " + idEquipement);
+            throw new ResourceNotFoundException(EQUIPEMENT_NOT_FOUND + idEquipement);
         }
         if (vehicule.getEquipements() != null) {
             vehicule.getEquipements().removeIf(e -> e.getIdEquipement().equals(idEquipement));
         }
-        journalisationService.journaliserAction("DESAFFECTATION_EQUIPEMENT", "Vehicule", idVehicule + " - Equipement " + idEquipement);
+        journalisationService.journaliserAction("DESAFFECTATION_EQUIPEMENT", ENTITE_VEHICULE, idVehicule + " - Equipement " + idEquipement);
         return vehiculeRepository.save(vehicule);
     }
 }

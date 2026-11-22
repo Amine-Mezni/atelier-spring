@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.repository.ClientRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ClientServiceImpl implements IClientService {
+
+    private static final String CLIENT_NOT_FOUND = "Client non trouvé avec l'identifiant : ";
 
     private final ClientRepository clientRepository;
 
@@ -30,7 +33,7 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public Client getClientById(Long idClient) {
         return clientRepository.findById(idClient)
-                .orElseThrow(() -> new RuntimeException("Client non trouvé avec l'identifiant : " + idClient));
+                .orElseThrow(() -> new ResourceNotFoundException(CLIENT_NOT_FOUND + idClient));
     }
 
     @Override
@@ -47,7 +50,7 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public void supprimerClient(Long idClient) {
         if (!clientRepository.existsById(idClient)) {
-            throw new RuntimeException("Impossible de supprimer : Client non trouvé avec l'identifiant : " + idClient);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + CLIENT_NOT_FOUND + idClient);
         }
         clientRepository.deleteById(idClient);
     }

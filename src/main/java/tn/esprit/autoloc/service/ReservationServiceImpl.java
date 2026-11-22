@@ -5,12 +5,15 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.repository.ReservationRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements IReservationService {
+
+    private static final String RESERVATION_NOT_FOUND = "Réservation non trouvée avec l'identifiant : ";
 
     private final ReservationRepository reservationRepository;
 
@@ -30,7 +33,7 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public Reservation getReservationById(Long idReservation) {
         return reservationRepository.findById(idReservation)
-                .orElseThrow(() -> new RuntimeException("Réservation non trouvée avec l'identifiant : " + idReservation));
+                .orElseThrow(() -> new ResourceNotFoundException(RESERVATION_NOT_FOUND + idReservation));
     }
 
     @Override
@@ -38,7 +41,9 @@ public class ReservationServiceImpl implements IReservationService {
         Reservation existante = getReservationById(idReservation);
         existante.setDateDebut(reservation.getDateDebut());
         existante.setDateFin(reservation.getDateFin());
-        existante.setStatut(reservation.getStatut());
+        if (reservation.getStatut() != null) {
+            existante.setStatut(reservation.getStatut());
+        }
         if (reservation.getClient() != null) {
             existante.setClient(reservation.getClient());
         }

@@ -4,12 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class MaintenanceServiceImpl implements IMaintenanceService {
+
+    private static final String MAINTENANCE_NOT_FOUND = "Maintenance non trouvée avec l'identifiant : ";
 
     private final MaintenanceRepository maintenanceRepository;
 
@@ -26,7 +29,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Override
     public Maintenance getMaintenanceById(Long idMaintenance) {
         return maintenanceRepository.findById(idMaintenance)
-                .orElseThrow(() -> new RuntimeException("Maintenance non trouvée avec l'identifiant : " + idMaintenance));
+                .orElseThrow(() -> new ResourceNotFoundException(MAINTENANCE_NOT_FOUND + idMaintenance));
     }
 
     @Override
@@ -44,7 +47,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Override
     public void supprimerMaintenance(Long idMaintenance) {
         if (!maintenanceRepository.existsById(idMaintenance)) {
-            throw new RuntimeException("Impossible de supprimer : Maintenance non trouvée avec l'identifiant : " + idMaintenance);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + MAINTENANCE_NOT_FOUND + idMaintenance);
         }
         maintenanceRepository.deleteById(idMaintenance);
     }

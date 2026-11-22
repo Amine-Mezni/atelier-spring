@@ -2,12 +2,15 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.mapper.AgenceMapper;
 
 import java.util.List;
 
@@ -19,36 +22,38 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper;
 
     @PostMapping
     @Operation(summary = "Ajouter une nouvelle agence")
-    public ResponseEntity<Agence> ajouterAgence(@RequestBody Agence agence) {
-        Agence nouvelle = agenceService.ajouterAgence(agence);
-        return new ResponseEntity<>(nouvelle, HttpStatus.CREATED);
+    public ResponseEntity<AgenceDTO> ajouterAgence(@Valid @RequestBody AgenceDTO dto) {
+        Agence nouvelle = agenceService.ajouterAgence(agenceMapper.toEntity(dto));
+        return new ResponseEntity<>(agenceMapper.toDto(nouvelle), HttpStatus.CREATED);
     }
 
     @GetMapping
     @Operation(summary = "Consulter toutes les agences")
-    public ResponseEntity<List<Agence>> getAllAgences() {
-        return ResponseEntity.ok(agenceService.getAllAgences());
+    public ResponseEntity<List<AgenceDTO>> getAllAgences() {
+        return ResponseEntity.ok(agenceMapper.toDtoList(agenceService.getAllAgences()));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtenir une agence par son identifiant")
-    public ResponseEntity<Agence> getAgenceById(@PathVariable Long id) {
-        return ResponseEntity.ok(agenceService.getAgenceById(id));
+    public ResponseEntity<AgenceDTO> getAgenceById(@PathVariable Long id) {
+        return ResponseEntity.ok(agenceMapper.toDto(agenceService.getAgenceById(id)));
     }
 
     @GetMapping("/ville/{ville}")
-    @Operation(summary = "Filtrer les agences par ville")
-    public ResponseEntity<List<Agence>> getAgencesParVille(@PathVariable String ville) {
-        return ResponseEntity.ok(agenceService.getAgencesParVille(ville));
+    @Operation(summary = "[Keyword #4] Filtrer les agences situées dans une ville donnée")
+    public ResponseEntity<List<AgenceDTO>> getAgencesParVille(@PathVariable String ville) {
+        return ResponseEntity.ok(agenceMapper.toDtoList(agenceService.getAgencesParVille(ville)));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour une agence existante")
-    public ResponseEntity<Agence> modifierAgence(@PathVariable Long id, @RequestBody Agence agence) {
-        return ResponseEntity.ok(agenceService.modifierAgence(id, agence));
+    public ResponseEntity<AgenceDTO> modifierAgence(@PathVariable Long id, @Valid @RequestBody AgenceDTO dto) {
+        Agence modifiee = agenceService.modifierAgence(id, agenceMapper.toEntity(dto));
+        return ResponseEntity.ok(agenceMapper.toDto(modifiee));
     }
 
     @DeleteMapping("/{id}")

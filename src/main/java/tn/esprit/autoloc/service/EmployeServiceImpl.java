@@ -7,12 +7,16 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EmployeRepository;
+import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class EmployeServiceImpl implements IEmployeService {
+
+    private static final String EMPLOYE_NOT_FOUND = "Employé non trouvé avec l'identifiant : ";
+    private static final String AGENCE_NOT_FOUND = "Agence non trouvée avec l'identifiant : ";
 
     private final EmployeRepository employeRepository;
     private final AgenceRepository agenceRepository;
@@ -30,7 +34,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public Employe getEmployeById(Long idEmploye) {
         return employeRepository.findById(idEmploye)
-                .orElseThrow(() -> new RuntimeException("Employé non trouvé avec l'identifiant : " + idEmploye));
+                .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_NOT_FOUND + idEmploye));
     }
 
     @Override
@@ -48,7 +52,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public void supprimerEmploye(Long idEmploye) {
         if (!employeRepository.existsById(idEmploye)) {
-            throw new RuntimeException("Impossible de supprimer : Employé non trouvé avec l'identifiant : " + idEmploye);
+            throw new ResourceNotFoundException("Impossible de supprimer : " + EMPLOYE_NOT_FOUND + idEmploye);
         }
         employeRepository.deleteById(idEmploye);
     }
@@ -71,7 +75,7 @@ public class EmployeServiceImpl implements IEmployeService {
     public Employe affecterEmploye(Long idEmploye, Long idAgence) {
         Employe employe = getEmployeById(idEmploye);
         Agence agence = agenceRepository.findById(idAgence)
-                .orElseThrow(() -> new RuntimeException("Agence non trouvée avec l'identifiant : " + idAgence));
+                .orElseThrow(() -> new ResourceNotFoundException(AGENCE_NOT_FOUND + idAgence));
         employe.setAgence(agence);
         return employeRepository.save(employe);
     }

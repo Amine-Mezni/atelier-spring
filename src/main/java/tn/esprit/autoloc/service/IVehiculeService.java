@@ -16,7 +16,7 @@ public interface IVehiculeService {
     List<Vehicule> getVehiculesParAgence(Long idAgence);
     double calculerTarif(Long idVehicule, int jours, String typePolitique);
 
-    // --- Atelier Affectation / Désaffectation ---
+    // --- Atelier Affectation / Désaffectation (Week 8) ---
     Vehicule affecterVehicule(Long idVehicule, Long idAgence);
     Vehicule desaffecterVehicule(Long idVehicule);
     Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
