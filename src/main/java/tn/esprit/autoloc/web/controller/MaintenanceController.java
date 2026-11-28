@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.MaintenanceDTO;
 import tn.esprit.autoloc.web.mapper.MaintenanceMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -53,6 +55,23 @@ public class MaintenanceController {
     @Operation(summary = "Consulter le carnet d'entretien d'un véhicule")
     public ResponseEntity<List<MaintenanceDTO>> getMaintenancesParVehicule(@PathVariable Long idVehicule) {
         return ResponseEntity.ok(maintenanceMapper.toDtoList(maintenanceService.getMaintenancesParVehicule(idVehicule)));
+    }
+
+    // --- Week 9 : Atelier Keyword ---
+
+    @GetMapping("/recherche/date-fin-entre")
+    @Operation(summary = "[Keyword #16] Maintenances dont la date de fin est comprise entre deux dates")
+    public ResponseEntity<List<MaintenanceDTO>> rechercherDateFinEntre(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return ResponseEntity.ok(maintenanceMapper.toDtoList(
+                maintenanceService.rechercherMaintenancesDateFinEntre(dateDebut, dateFin)));
+    }
+
+    @GetMapping("/en-cours")
+    @Operation(summary = "[Keyword Bonus] Maintenances en cours (dateFin est null)")
+    public ResponseEntity<List<MaintenanceDTO>> getMaintenancesEnCours() {
+        return ResponseEntity.ok(maintenanceMapper.toDtoList(maintenanceService.getMaintenancesEnCours()));
     }
 
     @PutMapping("/{id}")

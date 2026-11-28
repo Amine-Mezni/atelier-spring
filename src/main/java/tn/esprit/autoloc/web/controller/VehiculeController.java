@@ -14,6 +14,7 @@ import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -92,21 +93,97 @@ public class VehiculeController {
     public ResponseEntity<VehiculeDTO> desaffecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
         return ResponseEntity.ok(vehiculeMapper.toDto(vehiculeService.desaffecterEquipement(idVehicule, idEquipement)));
     }
-    @GetMapping("/disponibles")
-    @Operation(summary = "Lister uniquement les vehicules disponibles a la location")
-    public ResponseEntity<List<VehiculeDTO>> getVehiculesDisponibles() {
-        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesDisponibles()));
+
+    // --- Week 9 : Atelier Keyword (Spring Data JPA Derived Queries) ---
+
+    @GetMapping("/marque/{marque}")
+    @Operation(summary = "[Keyword #1] Rechercher tous les véhicules ayant une marque précise")
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesParMarque(@PathVariable String marque) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesParMarque(marque)));
     }
 
     @GetMapping("/categorie/{categorie}")
-    @Operation(summary = "Filtrer les vehicules par categorie")
+    @Operation(summary = "[Keyword #2] Filtrer les véhicules par catégorie")
     public ResponseEntity<List<VehiculeDTO>> getVehiculesParCategorie(@PathVariable CategorieVehicule categorie) {
         return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesParCategorie(categorie)));
     }
 
+    @GetMapping("/disponibles")
+    @Operation(summary = "[Keyword #3] Lister uniquement les véhicules disponibles à la location")
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesDisponibles() {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesDisponibles()));
+    }
+
     @GetMapping("/agence/{idAgence}")
-    @Operation(summary = "Lister les vehicules affectes a une agence")
+    @Operation(summary = "Lister les véhicules affectés à une agence")
     public ResponseEntity<List<VehiculeDTO>> getVehiculesParAgence(@PathVariable Long idAgence) {
         return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesParAgence(idAgence)));
+    }
+
+    @GetMapping("/recherche/marque-contient")
+    @Operation(summary = "[Keyword #5] Rechercher les véhicules dont la marque contient une chaîne")
+    public ResponseEntity<List<VehiculeDTO>> rechercherParMarqueContenant(@RequestParam String marque) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherParMarqueContenant(marque)));
+    }
+
+    @GetMapping("/recherche/modele-commence")
+    @Operation(summary = "[Keyword #6] Rechercher les véhicules dont le modèle commence par une chaîne")
+    public ResponseEntity<List<VehiculeDTO>> rechercherParModeleCommencantPar(@RequestParam String prefix) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherParModeleCommencantPar(prefix)));
+    }
+
+    @GetMapping("/recherche/tarif-superieur")
+    @Operation(summary = "[Keyword #8] Véhicules dont le tarif est supérieur à un montant (défaut 100 DT)")
+    public ResponseEntity<List<VehiculeDTO>> rechercherTarifSuperieurA(
+            @RequestParam(defaultValue = "100") BigDecimal tarif) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherTarifSuperieurA(tarif)));
+    }
+
+    @GetMapping("/recherche/tarif-inferieur")
+    @Operation(summary = "[Keyword #9] Véhicules dont le tarif est inférieur à un montant (défaut 50 DT)")
+    public ResponseEntity<List<VehiculeDTO>> rechercherTarifInferieurA(
+            @RequestParam(defaultValue = "50") BigDecimal tarif) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherTarifInferieurA(tarif)));
+    }
+
+    @GetMapping("/recherche/tarif-superieur-egal")
+    @Operation(summary = "[Keyword #10] Véhicules dont le tarif est supérieur ou égal à un montant (défaut 80 DT)")
+    public ResponseEntity<List<VehiculeDTO>> rechercherTarifSuperieurOuEgalA(
+            @RequestParam(defaultValue = "80") BigDecimal tarif) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherTarifSuperieurOuEgalA(tarif)));
+    }
+
+    @GetMapping("/recherche/marque-disponibles")
+    @Operation(summary = "[Keyword #11] Véhicules d'une marque donnée ET ayant le statut DISPONIBLE")
+    public ResponseEntity<List<VehiculeDTO>> rechercherParMarqueEtDisponibles(@RequestParam String marque) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherParMarqueEtDisponibles(marque)));
+    }
+
+    @GetMapping("/recherche/categories")
+    @Operation(summary = "[Keyword #12] Véhicules appartenant à la catégorie 1 OU catégorie 2 (défaut SUV ou BERLINE)")
+    public ResponseEntity<List<VehiculeDTO>> rechercherParDeuxCategories(
+            @RequestParam(defaultValue = "SUV") CategorieVehicule categorie1,
+            @RequestParam(defaultValue = "BERLINE") CategorieVehicule categorie2) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherParDeuxCategories(categorie1, categorie2)));
+    }
+
+    @GetMapping("/recherche/marque-tarif-inferieur")
+    @Operation(summary = "[Keyword #13] Véhicules d'une marque donnée ET dont le tarif est inférieur à un montant (défaut 100 DT)")
+    public ResponseEntity<List<VehiculeDTO>> rechercherParMarqueEtTarifInferieurA(
+            @RequestParam String marque,
+            @RequestParam(defaultValue = "100") BigDecimal tarif) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.rechercherParMarqueEtTarifInferieurA(marque, tarif)));
+    }
+
+    @GetMapping("/disponibles/tries-croissant")
+    @Operation(summary = "[Keyword #17] Afficher les véhicules disponibles classés par tarif croissant")
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesDisponiblesTriesCroissant() {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesDisponiblesTriesCroissant()));
+    }
+
+    @GetMapping("/tries-decroissant")
+    @Operation(summary = "[Keyword #18] Afficher tous les véhicules classés par tarif décroissant")
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesTriesDecroissant() {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesTriesDecroissant()));
     }
 }

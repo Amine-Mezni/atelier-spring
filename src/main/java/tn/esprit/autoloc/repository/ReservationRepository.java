@@ -10,8 +10,13 @@ import java.util.List;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
     List<Reservation> findByClientIdClient(Long idClient);
     List<Reservation> findByVehiculeIdVehicule(Long idVehicule);
     List<Reservation> findByStatut(StatutReservation statut);
     List<Reservation> findByDateDebutBetween(LocalDate debut, LocalDate fin);
+
+    // --- Atelier Keyword (Week 9) ---
+    List<Reservation> findByDateDebutAfter(LocalDate date);
+    List<Reservation> findByDateFinBefore(LocalDate date);
 }

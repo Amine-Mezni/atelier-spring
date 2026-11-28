@@ -6,6 +6,7 @@ import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -55,5 +56,15 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Override
     public List<Maintenance> getMaintenancesParVehicule(Long idVehicule) {
         return maintenanceRepository.findByVehiculeIdVehicule(idVehicule);
+    }
+
+    @Override
+    public List<Maintenance> rechercherMaintenancesDateFinEntre(LocalDate dateDebut, LocalDate dateFin) {
+        return maintenanceRepository.findByDateFinBetween(dateDebut, dateFin);
+    }
+
+    @Override
+    public List<Maintenance> getMaintenancesEnCours() {
+        return maintenanceRepository.findByDateFinIsNull();
     }
 }

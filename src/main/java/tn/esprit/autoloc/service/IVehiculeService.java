@@ -3,6 +3,7 @@ package tn.esprit.autoloc.service;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface IVehiculeService {
@@ -21,4 +22,17 @@ public interface IVehiculeService {
     Vehicule desaffecterVehicule(Long idVehicule);
     Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
     Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement);
+
+    // --- Atelier Keyword (Week 9) ---
+    List<Vehicule> getVehiculesParMarque(String marque);
+    List<Vehicule> rechercherParMarqueContenant(String marque);
+    List<Vehicule> rechercherParModeleCommencantPar(String prefix);
+    List<Vehicule> rechercherTarifSuperieurA(BigDecimal tarif);
+    List<Vehicule> rechercherTarifInferieurA(BigDecimal tarif);
+    List<Vehicule> rechercherTarifSuperieurOuEgalA(BigDecimal tarif);
+    List<Vehicule> rechercherParMarqueEtDisponibles(String marque);
+    List<Vehicule> rechercherParDeuxCategories(CategorieVehicule categorie1, CategorieVehicule categorie2);
+    List<Vehicule> rechercherParMarqueEtTarifInferieurA(String marque, BigDecimal tarif);
+    List<Vehicule> getVehiculesDisponiblesTriesCroissant();
+    List<Vehicule> getVehiculesTriesDecroissant();
 }

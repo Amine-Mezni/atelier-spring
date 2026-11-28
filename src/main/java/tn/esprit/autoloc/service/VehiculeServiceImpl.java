@@ -16,6 +16,7 @@ import tn.esprit.autoloc.service.tarification.TarificationService;
 import tn.esprit.autoloc.service.validation.VehiculeValidator;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -162,5 +163,62 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
         journalisationService.journaliserAction("DESAFFECTATION_EQUIPEMENT", ENTITE_VEHICULE, idVehicule + " - Equipement " + idEquipement);
         return vehiculeRepository.save(vehicule);
+    }
+
+    // --- Atelier Keyword (Week 9) ---
+
+    @Override
+    public List<Vehicule> getVehiculesParMarque(String marque) {
+        return vehiculeRepository.findByMarqueIgnoreCase(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueContenant(String marque) {
+        return vehiculeRepository.findByMarqueContainingIgnoreCase(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParModeleCommencantPar(String prefix) {
+        return vehiculeRepository.findByModeleStartingWithIgnoreCase(prefix);
+    }
+
+    @Override
+    public List<Vehicule> rechercherTarifSuperieurA(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> rechercherTarifInferieurA(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierLessThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> rechercherTarifSuperieurOuEgalA(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqual(tarif);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueEtDisponibles(String marque) {
+        return vehiculeRepository.findByMarqueIgnoreCaseAndStatut(marque, StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParDeuxCategories(CategorieVehicule categorie1, CategorieVehicule categorie2) {
+        return vehiculeRepository.findByCategorieOrCategorie(categorie1, categorie2);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueEtTarifInferieurA(String marque, BigDecimal tarif) {
+        return vehiculeRepository.findByMarqueIgnoreCaseAndTarifJournalierLessThan(marque, tarif);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesDisponiblesTriesCroissant() {
+        return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesTriesDecroissant() {
+        return vehiculeRepository.findAllByOrderByTarifJournalierDesc();
     }
 }

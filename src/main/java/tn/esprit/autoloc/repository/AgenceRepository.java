@@ -8,6 +8,10 @@ import java.util.List;
 
 @Repository
 public interface AgenceRepository extends JpaRepository<Agence, Long> {
+
+    // --- Atelier Keyword (Week 9) ---
     List<Agence> findByVille(String ville);
+    List<Agence> findByVilleIgnoreCase(String ville);
     List<Agence> findByNomContainingIgnoreCase(String nom);
+    List<Agence> findByNomEndingWithIgnoreCase(String suffix);
 }

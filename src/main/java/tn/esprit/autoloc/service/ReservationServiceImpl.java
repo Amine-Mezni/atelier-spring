@@ -7,6 +7,7 @@ import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.repository.ReservationRepository;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -63,5 +64,15 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public List<Reservation> getReservationsParClient(Long idClient) {
         return reservationRepository.findByClientIdClient(idClient);
+    }
+
+    @Override
+    public List<Reservation> rechercherReservationsDebutApres(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date);
+    }
+
+    @Override
+    public List<Reservation> rechercherReservationsFinAvant(LocalDate date) {
+        return reservationRepository.findByDateFinBefore(date);
     }
 }

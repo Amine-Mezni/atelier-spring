@@ -11,4 +11,7 @@ public interface IAgenceService {
     Agence modifierAgence(Long idAgence, Agence agence);
     void supprimerAgence(Long idAgence);
     List<Agence> getAgencesParVille(String ville);
+
+    // --- Atelier Keyword (Week 9) ---
+    List<Agence> rechercherAgencesParNomFinissantPar(String suffix);
 }

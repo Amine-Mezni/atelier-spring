@@ -49,6 +49,12 @@ public class AgenceController {
         return ResponseEntity.ok(agenceMapper.toDtoList(agenceService.getAgencesParVille(ville)));
     }
 
+    @GetMapping("/recherche/nom-finit-par")
+    @Operation(summary = "[Keyword #7] Rechercher les agences dont le nom se termine par une chaîne")
+    public ResponseEntity<List<AgenceDTO>> rechercherParNomFinissantPar(@RequestParam String suffix) {
+        return ResponseEntity.ok(agenceMapper.toDtoList(agenceService.rechercherAgencesParNomFinissantPar(suffix)));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour une agence existante")
     public ResponseEntity<AgenceDTO> modifierAgence(@PathVariable Long id, @Valid @RequestBody AgenceDTO dto) {
