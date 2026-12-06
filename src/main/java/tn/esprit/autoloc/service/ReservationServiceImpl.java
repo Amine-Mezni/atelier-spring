@@ -75,4 +75,9 @@ public class ReservationServiceImpl implements IReservationService {
     public List<Reservation> rechercherReservationsFinAvant(LocalDate date) {
         return reservationRepository.findByDateFinBefore(date);
     }
+
+    @Override
+    public List<Reservation> getReservationsByClientJPQL(Long idClient) {
+        return reservationRepository.getReservationsByClient(idClient);
+    }
 }

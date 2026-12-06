@@ -10,4 +10,7 @@ public interface IClientService {
     Client getClientById(Long idClient);
     Client modifierClient(Long idClient, Client client);
     void supprimerClient(Long idClient);
+
+    // --- Atelier JPQL (Week 10) ---
+    List<Object[]> countReservationsByClient();
 }

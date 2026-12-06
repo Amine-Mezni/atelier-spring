@@ -14,4 +14,7 @@ public interface IAgenceService {
 
     // --- Atelier Keyword (Week 9) ---
     List<Agence> rechercherAgencesParNomFinissantPar(String suffix);
+
+    // --- Atelier JPQL (Week 10) ---
+    List<Object[]> countVehiculesByAgence();
 }

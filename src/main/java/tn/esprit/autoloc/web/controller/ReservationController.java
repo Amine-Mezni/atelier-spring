@@ -78,6 +78,14 @@ public class ReservationController {
         return ResponseEntity.ok(reservationMapper.toDtoList(reservationService.rechercherReservationsFinAvant(date)));
     }
 
+    // --- Week 10 : Atelier JPQL ---
+
+    @GetMapping("/jpql/client/{idClient}")
+    @Operation(summary = "[Week 10 - JPQL #2] Afficher les réservations effectuées par un client")
+    public ResponseEntity<List<ReservationDTO>> getReservationsByClientJPQL(@PathVariable Long idClient) {
+        return ResponseEntity.ok(reservationMapper.toDtoList(reservationService.getReservationsByClientJPQL(idClient)));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Modifier une réservation existante")
     public ResponseEntity<ReservationDTO> modifierReservation(@PathVariable Long id, @Valid @RequestBody ReservationDTO dto) {

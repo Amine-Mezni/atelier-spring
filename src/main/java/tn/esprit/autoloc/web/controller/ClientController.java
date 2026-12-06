@@ -43,6 +43,12 @@ public class ClientController {
         return ResponseEntity.ok(clientMapper.toDto(clientService.getClientById(id)));
     }
 
+    @GetMapping("/jpql/count-reservations")
+    @Operation(summary = "[Week 10 - JPQL #4] Compter le nombre de réservations effectuées par chaque client")
+    public ResponseEntity<List<Object[]>> countReservationsByClient() {
+        return ResponseEntity.ok(clientService.countReservationsByClient());
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Modifier les coordonnées d'un client")
     public ResponseEntity<ClientDTO> modifierClient(@PathVariable Long id, @Valid @RequestBody ClientDTO dto) {

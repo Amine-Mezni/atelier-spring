@@ -16,4 +16,7 @@ public interface IReservationService {
     // --- Atelier Keyword (Week 9) ---
     List<Reservation> rechercherReservationsDebutApres(LocalDate date);
     List<Reservation> rechercherReservationsFinAvant(LocalDate date);
+
+    // --- Atelier JPQL (Week 10) ---
+    List<Reservation> getReservationsByClientJPQL(Long idClient);
 }

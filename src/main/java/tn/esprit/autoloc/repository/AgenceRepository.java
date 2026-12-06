@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import tn.esprit.autoloc.domain.Agence;
 
@@ -14,4 +15,8 @@ public interface AgenceRepository extends JpaRepository<Agence, Long> {
     List<Agence> findByVilleIgnoreCase(String ville);
     List<Agence> findByNomContainingIgnoreCase(String nom);
     List<Agence> findByNomEndingWithIgnoreCase(String suffix);
+
+    // --- Atelier JPQL (Week 10) ---
+    @Query("SELECT a.nom, COUNT(v) FROM Agence a LEFT JOIN a.vehicules v GROUP BY a.idAgence, a.nom")
+    List<Object[]> countVehiculesByAgence();
 }

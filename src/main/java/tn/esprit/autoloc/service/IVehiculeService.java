@@ -35,4 +35,7 @@ public interface IVehiculeService {
     List<Vehicule> rechercherParMarqueEtTarifInferieurA(String marque, BigDecimal tarif);
     List<Vehicule> getVehiculesDisponiblesTriesCroissant();
     List<Vehicule> getVehiculesTriesDecroissant();
+
+    // --- Atelier JPQL (Week 10) ---
+    List<Vehicule> getVehiculesByAgenceJPQL(Long idAgence);
 }

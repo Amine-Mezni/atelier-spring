@@ -55,6 +55,12 @@ public class AgenceController {
         return ResponseEntity.ok(agenceMapper.toDtoList(agenceService.rechercherAgencesParNomFinissantPar(suffix)));
     }
 
+    @GetMapping("/jpql/count-vehicules")
+    @Operation(summary = "[Week 10 - JPQL #3] Compter le nombre de véhicules de chaque agence")
+    public ResponseEntity<List<Object[]>> countVehiculesByAgence() {
+        return ResponseEntity.ok(agenceService.countVehiculesByAgence());
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour une agence existante")
     public ResponseEntity<AgenceDTO> modifierAgence(@PathVariable Long id, @Valid @RequestBody AgenceDTO dto) {

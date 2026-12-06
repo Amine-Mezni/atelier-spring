@@ -186,4 +186,12 @@ public class VehiculeController {
     public ResponseEntity<List<VehiculeDTO>> getVehiculesTriesDecroissant() {
         return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesTriesDecroissant()));
     }
+
+    // --- Week 10 : Atelier JPQL ---
+
+    @GetMapping("/jpql/agence/{idAgence}")
+    @Operation(summary = "[Week 10 - JPQL #1] Afficher les véhicules appartenant à une agence donnée")
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesByAgenceJPQL(@PathVariable Long idAgence) {
+        return ResponseEntity.ok(vehiculeMapper.toDtoList(vehiculeService.getVehiculesByAgenceJPQL(idAgence)));
+    }
 }

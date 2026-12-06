@@ -59,4 +59,9 @@ public class AgenceServiceImpl implements IAgenceService {
     public List<Agence> rechercherAgencesParNomFinissantPar(String suffix) {
         return agenceRepository.findByNomEndingWithIgnoreCase(suffix);
     }
+
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return agenceRepository.countVehiculesByAgence();
+    }
 }
